@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FortiGate Firewall Lab | Moamen Mohamed</title>
+<meta name="description" content="Case study: a FortiGate firewall lab in GNS3 and VMware with LAN and WAN interfaces, firewall policies, NAT, and log-based validation of what the policy set permits and blocks.">
+<meta name="author" content="Moamen Mohamed">
+<meta name="theme-color" content="#070d18">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="FortiGate Firewall Lab">
+<meta property="og:description" content="FortiGate VM in GNS3 and VMware: interfaces, firewall policies, NAT, and traffic logs that prove what the policy set does.">
+<meta property="og:image" content="assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="Moamen Mohamed, home">
+      <span class="brand-mark" aria-hidden="true">MM</span>
+      <span class="brand-text">
+        <span class="brand-name">Moamen Mohamed</span>
+        <span class="brand-role">SOC Analyst (Tier 1)</span>
+      </span>
+    </a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="index.html#about">About</a>
+      <a href="index.html#skills">Skills</a>
+      <a href="index.html#projects" class="active">Projects</a>
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#contact">Contact</a>
+      <a class="btn btn-ghost btn-sm header-cta" href="assets/cv/Moamen_Mohamed_SOC_Analyst_CV.pdf" download>Download CV</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="case-hero">
+    <div class="wrap">
+      <p class="breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <a href="index.html#projects">Projects</a> <span aria-hidden="true">/</span> FortiGate Firewall Lab</p>
+      <h1>FortiGate Firewall Lab</h1>
+      <p class="lede">
+        A FortiGate VM between a lab LAN and the internet, built in GNS3 and VMware. The work was interface addressing,
+        a policy set that does something real, NAT in the right direction, and then proving with logs that the traffic
+        matches the rules.
+      </p>
+      <div class="tagline">
+        <span class="pill accent">Individual</span>
+        <span class="pill">Network security</span>
+        <span class="pill">Nov 2026</span>
+      </div>
+      <dl class="meta-grid">
+        <div><dt>My role</dt><dd>Whole lab, start to finish</dd></div>
+        <div><dt>Type</dt><dd>Individual project</dd></div>
+        <div><dt>Tools</dt><dd>FortiGate VM, GNS3, VMware</dd></div>
+        <div><dt>Clients</dt><dd>Windows 10, Kali Linux</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="case-body">
+    <div class="wrap case-layout">
+      <article class="prose">
+
+        <h2>Overview</h2>
+        <p>
+          Firewall rules are easy to write and hard to be sure about. This lab was about the second part: configuring a
+          FortiGate VM in a virtual topology and then reading the traffic logs to confirm that the policy set actually
+          permits what it should and blocks what it should not.
+        </p>
+        <p>
+          The topology puts the FortiGate between an internal LAN and the outside world, with a Windows 10 host and a Kali
+          host behind it. The policy set has an outbound rule with NAT so the clients can reach the internet, and an
+          explicit deny rule that blocks a named group of destinations.
+        </p>
+
+        <h2>Objective</h2>
+        <ul>
+          <li>Configure LAN and WAN interfaces on the FortiGate, with addressing that matches the topology.</li>
+          <li>Create and order firewall policies for both directions of traffic.</li>
+          <li>Configure NAT for outbound access and understand why it does not belong on the inbound rule.</li>
+          <li>Monitor traffic and validate policy enforcement from the logs, not from the policy table.</li>
+        </ul>
+
+        <h2>Lab environment</h2>
+        <ul>
+          <li><strong>Firewall:</strong> FortiGate VM, the routing and policy point for the lab.</li>
+          <li><strong>Emulation:</strong> GNS3, with VMware Workstation hosting the virtual machines.</li>
+          <li><strong>Clients:</strong> Windows 10 and Kali Linux behind the firewall; a Metasploitable 2 host also sits in the topology.</li>
+        </ul>
+
+        <h2>Technical implementation</h2>
+        <ol class="steps">
+          <li>
+            <strong>Topology.</strong> Placed the FortiGate VM between the cloud node (the way out) and the virtual hosts,
+            then confirmed the links and the interfaces the firewall sees.
+          </li>
+          <li>
+            <strong>Interfaces.</strong> Set the LAN interface to a manual address with a secondary address for a second
+            subnet, and limited administrative access on it to ping, SSH, HTTP and HTTPS. The WAN side takes its addressing
+            from the emulated outside network.
+          </li>
+          <li>
+            <strong>Policy design.</strong> Two directions, deliberately separate. LAN to WAN allows the clients out with NAT
+            enabled. WAN to LAN is where the interesting rules live: everything is denied by default, and an explicit rule
+            blocks a named address group.
+          </li>
+          <li>
+            <strong>Explicit deny.</strong> Built an address group for the destinations to block and a deny policy that
+            targets it for all sources. Policy order matters here: a deny only takes effect if it is evaluated before any
+            rule that would otherwise accept the same traffic.
+          </li>
+          <li>
+            <strong>Validation.</strong> Generated traffic from a client and read the forward traffic log filtered to that
+            policy. The sessions to the blocked destinations show up as Deny, which is the proof the rule is doing the work.
+          </li>
+          <li>
+            <strong>Authentication portal.</strong> A policy that requires user authentication serves the FortiGate portal
+            page instead of passing traffic, which was a useful reminder that authentication can sit in front of a policy.
+          </li>
+        </ol>
+
+        <figure class="figure">
+          <img src="assets/img/fg-topology.jpg" alt="GNS3 topology with a FortiGate VM, Metasploitable 2, a Windows 10 host and a cloud node." width="1400" height="788" loading="lazy">
+          <figcaption>The topology in GNS3: FortiGate VM in the middle, lab hosts behind it, cloud node as the way out.</figcaption>
+        </figure>
+
+        <figure class="figure">
+          <img src="assets/img/fg-interface.jpg" alt="FortiGate interface configuration for LAN port3 with a manual IP address, a secondary address, and administrative access limited to PING, SSH, HTTP and HTTPS." width="1400" height="729" loading="lazy">
+          <figcaption>LAN interface: manual addressing, a secondary address for the second subnet, and administrative access limited to the protocols I actually needed.</figcaption>
+        </figure>
+
+        <figure class="figure">
+          <img src="assets/img/fg-policy.jpg" alt="FortiGate firewall policy list showing an outbound accept policy with NAT enabled and an explicit deny policy targeting a group of Adobe destination objects." width="1400" height="788" loading="lazy">
+          <figcaption>The policy set. Outbound traffic is accepted with NAT; the deny rule targets a named group of destinations and logs every match.</figcaption>
+        </figure>
+
+        <figure class="figure">
+          <img src="assets/img/fg-logs.jpg" alt="FortiGate forward traffic log filtered by the deny policy's UUID, showing HTTP sessions to a blocked destination with result Deny." width="1400" height="788" loading="lazy">
+          <figcaption>Forward traffic log filtered to that policy: the sessions to the blocked destination come back as Deny. This is the part that turns a rule into evidence.</figcaption>
+        </figure>
+
+        <h2>Challenges</h2>
+        <ul>
+          <li>
+            <strong>Policy order.</strong> A deny placed below a rule that already matches the same traffic never fires. The
+            first version of the block rule sat in the wrong place and the logs showed the traffic being accepted, which is
+            how I found it.
+          </li>
+          <li>
+            <strong>NAT direction.</strong> NAT belongs on the outbound rule. Turning it on for inbound traffic hides the real
+            source addresses and makes the logs harder to read, which defeats the point of the lab.
+          </li>
+          <li>
+            <strong>Addressing across two subnets.</strong> Adding a secondary address on the LAN interface was the practical
+            way to keep both lab subnets reachable without a second interface.
+          </li>
+          <li>
+            <strong>Trusting the GUI.</strong> The policy table looking correct is not evidence. Reading the log and the hit
+            counts is.
+          </li>
+        </ul>
+
+        <figure class="figure">
+          <img src="assets/img/fg-config.jpg" alt="FortiGate policy list for the LAN to WAN direction, showing the outbound accept policy and the deny policy for the blocked address group." width="1400" height="788" loading="lazy">
+          <figcaption>The same policy set seen from the LAN direction, where the order of the accept and deny rules is decided.</figcaption>
+        </figure>
+
+        <figure class="figure">
+          <img src="assets/img/fg-auth-portal.jpg" alt="FortiGate authentication portal page asking for a username and password." width="1400" height="788" loading="lazy">
+          <figcaption>The FortiGate authentication portal, served when a policy requires the user to authenticate first.</figcaption>
+        </figure>
+
+        <h2>Results</h2>
+        <ul>
+          <li>A working FortiGate in a two-zone lab topology, with both subnets reachable behind it.</li>
+          <li>Outbound internet access for the lab clients through a NAT policy.</li>
+          <li>An explicit deny policy that blocks a named destination group, confirmed in the traffic logs.</li>
+          <li>A set of screenshots that document the configuration and the proof of enforcement.</li>
+        </ul>
+
+        <h2>What I took from it</h2>
+        <p>
+          A firewall rule is a hypothesis until you have seen the log. Order, direction and NAT are the three things that
+          decide whether the policy set behaves the way the diagram says, and all three are invisible until traffic hits
+          them.
+        </p>
+        <p>
+          Next on this lab: forward the FortiGate logs to Splunk over syslog, so the deny events land next to the
+          authentication logs from my SOC lab and can be alerted on from one place.
+        </p>
+
+      </article>
+
+      <aside class="side-card">
+        <h3>Tools used</h3>
+        <ul>
+          <li>FortiGate VM</li>
+          <li>GNS3</li>
+          <li>VMware Workstation</li>
+          <li>Windows 10 client</li>
+          <li>Kali Linux</li>
+          <li>Metasploitable 2</li>
+        </ul>
+        <hr>
+        <h3>Links</h3>
+        <p style="margin:0"><a class="btn btn-primary btn-sm" href="https://github.com/momen1elsman/FortiGate-Firewall-Lab" target="_blank" rel="noopener noreferrer">Repository on GitHub</a></p>
+        <hr>
+        <div class="next-proj">
+          <span>Next project</span>
+          <a href="vsftpd-exploitation-lab.html">VSFTPD Exploitation Lab &rarr;</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>&copy; <span id="year">2026</span> Moamen Mohamed &middot; Cairo, Egypt</span>
+    <span class="footer-links">
+      <a href="assets/cv/Moamen_Mohamed_SOC_Analyst_CV.pdf" download>SOC CV</a>
+      <a href="assets/cv/Moamen_Mohamed_IT_Security_CV.pdf" download>IT security CV</a>
+      <a href="https://github.com/momen1elsman" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://linkedin.com/in/moamen-mohamed-sec" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

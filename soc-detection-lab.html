@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOC Detection Lab: SSH Brute-Force Detection in Splunk | Moamen Mohamed</title>
+<meta name="description" content="Case study: a small SOC lab where Nmap reconnaissance and a Hydra SSH brute force are detected in Splunk with SPL and Sigma, mapped to MITRE ATT&amp;CK.">
+<meta name="author" content="Moamen Mohamed">
+<meta name="theme-color" content="#070d18">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SOC Detection Lab: SSH Brute-Force Detection in Splunk">
+<meta property="og:description" content="Nmap reconnaissance and a Hydra SSH brute force, detected in Splunk with SPL and Sigma rules mapped to MITRE ATT&amp;CK.">
+<meta property="og:image" content="assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="Moamen Mohamed, home">
+      <span class="brand-mark" aria-hidden="true">MM</span>
+      <span class="brand-text">
+        <span class="brand-name">Moamen Mohamed</span>
+        <span class="brand-role">SOC Analyst (Tier 1)</span>
+      </span>
+    </a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="index.html#about">About</a>
+      <a href="index.html#skills">Skills</a>
+      <a href="index.html#projects" class="active">Projects</a>
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#contact">Contact</a>
+      <a class="btn btn-ghost btn-sm header-cta" href="assets/cv/Moamen_Mohamed_SOC_Analyst_CV.pdf" download>Download CV</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="case-hero">
+    <div class="wrap">
+      <p class="breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <a href="index.html#projects">Projects</a> <span aria-hidden="true">/</span> SOC Detection Lab</p>
+      <h1>SOC Detection Lab: SSH Brute-Force Detection in Splunk</h1>
+      <p class="lede">
+        A small SOC built for the NTI graduation project: one Kali machine attacks a lab host, and Splunk has to notice.
+        The interesting part is not the attack, it is writing the queries that catch it and knowing what each one would
+        miss.
+      </p>
+      <div class="tagline">
+        <span class="pill accent">Featured</span>
+        <span class="pill team">Team project</span>
+        <span class="pill">NTI graduation project</span>
+      </div>
+      <dl class="meta-grid">
+        <div><dt>My role</dt><dd>Attack chain, SPL and Sigma detections</dd></div>
+        <div><dt>Type</dt><dd>Team project (NTI cohort)</dd></div>
+        <div><dt>Tools</dt><dd>Splunk, Kali, Nmap, Hydra, Sigma</dd></div>
+        <div><dt>Period</dt><dd>Aug &ndash; Nov 2026</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="case-body">
+    <div class="wrap case-layout">
+      <article class="prose">
+
+        <h2>Overview</h2>
+        <p>
+          The lab is a self-contained attack-and-defence setup: a Kali Linux attacker, a Linux target, and Splunk
+          collecting the target's authentication and network telemetry. I ran a realistic chain against it
+          (reconnaissance first, then an SSH brute force) and then worked the blue side: which events arrived in Splunk,
+          which query catches each stage, and what a Tier 1 analyst would escalate.
+        </p>
+        <p>
+          This was the NTI graduation project, built with two teammates from the cohort. My contribution was the attack
+          simulation and the detection content: the three SPL queries, their Sigma versions, and the README that documents
+          the attack-to-detection chain with evidence screenshots. The lab, the telemetry and the screenshots belong to the
+          team; the detection rules carry my name in the repository.
+        </p>
+
+        <h2>Objective</h2>
+        <ul>
+          <li>Generate the log evidence a real intrusion leaves behind, instead of reading about it.</li>
+          <li>Write detections that work on that evidence in Splunk, with an explicit threshold and time window.</li>
+          <li>Map each detection to the MITRE ATT&amp;CK technique it covers.</li>
+          <li>Produce the same rules in Sigma so they are not locked to one SIEM.</li>
+          <li>Document the chain so someone else can rebuild the lab and reproduce the alerts.</li>
+        </ul>
+
+        <h2>Lab environment</h2>
+        <ul>
+          <li><strong>Attacker:</strong> Kali Linux with Nmap and Hydra.</li>
+          <li><strong>Target:</strong> a Linux host running SSH, on the same isolated lab network.</li>
+          <li><strong>SIEM:</strong> Splunk, collecting Linux authentication logs (<code>linux_secure</code>) and network telemetry (<code>ids</code>, <code>firewall</code>).</li>
+        </ul>
+
+        <figure class="figure">
+          <img src="assets/img/soc-lab-overview.png" alt="Slide from the lab report explaining the role of a SIEM: log collection, aggregation, normalisation and detection." width="1322" height="746" loading="lazy">
+          <figcaption>The lab starts from the reason a SIEM exists: collect, aggregate, normalise, then detect. Slide from the project report.</figcaption>
+        </figure>
+
+        <figure class="figure">
+          <img src="assets/img/soc-attack-scenario.png" alt="Attack scenario diagram: Kali Linux attacker to victim node to Splunk SIEM, split into reconnaissance and exploitation phases." width="1322" height="746" loading="lazy">
+          <figcaption>Attack scenario. The two phases map directly to the two detection families I wrote.</figcaption>
+        </figure>
+
+        <h2>Technical implementation</h2>
+        <ol class="steps">
+          <li>
+            <strong>Reconnaissance.</strong> Ping sweep and an Nmap service scan against the lab subnet to find live hosts
+            and open ports. This is the phase a defender can catch before anything is exploited, if the network telemetry
+            is being collected at all.
+          </li>
+          <li>
+            <strong>Brute force.</strong> Hydra against the SSH service with a wordlist and a small set of usernames,
+            producing a burst of failed authentication events from one source IP.
+          </li>
+          <li>
+            <strong>Collection.</strong> The target's auth log and the network telemetry go into Splunk. Without the
+            sourcetype and the fields (<code>src_ip</code>, <code>user</code>, <code>dest_port</code>) the detections are
+            guesses, so this step decided most of the rest.
+          </li>
+          <li>
+            <strong>Detection.</strong> Three SPL queries, each with a threshold and a time window, then Sigma versions of
+            the same logic.
+          </li>
+          <li>
+            <strong>Investigation.</strong> Read the events the queries returned, confirm the sequence
+            (scan &rarr; failures &rarr; success), and write it up the way a Tier 1 analyst would hand it to Tier 2.
+          </li>
+        </ol>
+
+        <figure class="figure">
+          <img src="assets/img/soc-recon.png" alt="Reconnaissance phase slide: ping sweep and Nmap scan output showing open ports on the target." width="1322" height="746" loading="lazy">
+          <figcaption>Phase 1: host discovery and port enumeration. The scan itself is normal traffic until you count how many ports one source touched.</figcaption>
+        </figure>
+
+        <figure class="figure">
+          <img src="assets/img/soc-bruteforce.png" alt="Brute-force phase slide: wordlist, Hydra engine, credentials cracked." width="1322" height="746" loading="lazy">
+          <figcaption>Phase 2: Hydra replaying a wordlist against SSH. Each attempt writes a line to the target's auth log.</figcaption>
+        </figure>
+
+        <h2>Detection logic</h2>
+
+        <h3>1. SSH brute force (T1110)</h3>
+<pre class="code"><span class="kw">sourcetype</span>=linux_secure <span class="kw">"Failed password"</span> earliest=-10m
+<span class="pipe">|</span> stats count as failed_attempts by src_ip, user
+<span class="pipe">|</span> where failed_attempts <span class="num">&gt; 10</span>
+<span class="pipe">|</span> sort - failed_attempts</pre>
+        <p>
+          Counting failures per source IP and user inside a ten-minute window matches how a brute force actually behaves:
+          many attempts in seconds, not one a week. The window is the part that keeps it quiet in normal use.
+        </p>
+
+        <h3>2. Port scan from a single source (T1046)</h3>
+<pre class="code">(<span class="kw">sourcetype</span>=ids OR <span class="kw">sourcetype</span>=firewall) earliest=-15m
+<span class="pipe">|</span> stats dc(dest_port) as unique_ports by src_ip
+<span class="pipe">|</span> where unique_ports <span class="num">&gt; 15</span>
+<span class="pipe">|</span> sort - unique_ports</pre>
+        <p>
+          Distinct destination ports per source, not raw connection count: a busy client can open hundreds of connections
+          to two ports without scanning anything.
+        </p>
+
+        <h3>3. Successful login after repeated failures (T1078)</h3>
+<pre class="code"><span class="kw">sourcetype</span>=linux_secure (<span class="kw">"Failed password"</span> OR <span class="kw">"Accepted password"</span>) earliest=-30m
+<span class="pipe">|</span> eval outcome=if(like(_raw, <span class="kw">"%Accepted password%"</span>), <span class="kw">"success"</span>, <span class="kw">"failure"</span>)
+<span class="pipe">|</span> stats count(eval(outcome=<span class="kw">"failure"</span>)) as failures,
+        count(eval(outcome=<span class="kw">"success"</span>)) as successes,
+        min(eval(if(outcome=<span class="kw">"failure"</span>, _time, null()))) as first_failure,
+        max(eval(if(outcome=<span class="kw">"success"</span>, _time, null()))) as last_success
+  by src_ip, user
+<span class="pipe">|</span> where failures <span class="num">&gt; 5</span> AND successes <span class="num">&gt; 0</span> AND last_success <span class="num">&gt;</span> first_failure
+<span class="pipe">|</span> convert ctime(first_failure) ctime(last_success)</pre>
+        <p>
+          This is the highest-severity signal in the lab, because it means the brute force worked. The threshold is lower
+          than the brute-force query on purpose: a success after failures is rare enough that five is already worth a look.
+        </p>
+
+        <h3>The same three rules in Sigma</h3>
+        <p>
+          Sigma keeps the detection portable, so a rule written here can be converted for another SIEM. One example, the
+          brute-force rule:
+        </p>
+<pre class="code"><span class="kw">title</span>: SSH Brute Force Attempt
+<span class="kw">id</span>: 350e3f90-f0f6-4893-90c3-c6145b809c51
+<span class="kw">logsource</span>:
+    product: linux
+    service: auth
+<span class="kw">detection</span>:
+    selection:
+        Message|contains: <span class="kw">'Failed password'</span>
+    condition: selection | count() by SourceIp, User <span class="num">&gt; 10</span>
+<span class="kw">level</span>: high
+<span class="kw">tags</span>:
+    - attack.credential_access
+    - attack.t1110</pre>
+        <p>
+          Sigma's base syntax cannot express &ldquo;success after N failures&rdquo; in a single rule, so the third detection
+          ships as a temporal correlation against the brute-force rule, with the SPL above implementing the windowing
+          directly. That limitation is written into the rule file rather than hidden.
+        </p>
+
+        <figure class="figure">
+          <img src="assets/img/soc-query-portscan.png" alt="Splunk search showing the port scan detection query and its results." width="1330" height="751" loading="lazy">
+          <figcaption>The port-scan query as it ran in Splunk during the lab, alongside the explanation of how the detection works.</figcaption>
+        </figure>
+
+        <h2>Challenges</h2>
+        <p>
+          Two of the queries the project started with looked right and were not, and finding that was the most useful part
+          of the work.
+        </p>
+        <ul>
+          <li>
+            <strong>Sourcetype precedence.</strong> <code>sourcetype=ids OR firewall</code> does not mean &ldquo;ids or
+            firewall sourcetypes&rdquo;. Splunk parses it as <code>(sourcetype=ids) OR (keyword &ldquo;firewall&rdquo;)</code>,
+            so firewall events are missed and unrelated events that happen to contain the word come back instead. Explicit
+            <code>sourcetype=</code> on both sides, with parentheses, fixes it.
+          </li>
+          <li>
+            <strong>No time window.</strong> Without <code>earliest</code>, both queries counted over all indexed time. A user
+            who mistypes a password twice a month would eventually cross a threshold of ten and trigger a false alert. A
+            detection without a window is a statistic, not an alert.
+          </li>
+          <li>
+            <strong>A detection goal with no query.</strong> The README listed &ldquo;successful authentication following
+            multiple failures&rdquo; as an objective, but nothing implemented it. Writing it meant deciding how to compare a
+            success timestamp against the failure burst, which is where the <code>eval</code> / <code>stats</code> approach
+            above came from.
+          </li>
+        </ul>
+
+        <figure class="figure">
+          <img src="assets/img/soc-detection-telemetry.png" alt="Blue team detection slide: Splunk collecting telemetry, with detection of reconnaissance and brute force." width="1330" height="751" loading="lazy">
+          <figcaption>Detection and telemetry: what Splunk saw during the run, and which of it the queries act on.</figcaption>
+        </figure>
+
+        <h2>Results</h2>
+        <ul>
+          <li>Three detections that fire on the lab's own evidence: port scan, brute force, and success after failures.</li>
+          <li>Sigma versions of all three, tagged to T1046, T1110 and T1078.</li>
+          <li>Two inherited queries corrected, with the reasoning written down next to the fix.</li>
+          <li>A README that walks the chain from reconnaissance to detection, with screenshots captured during the run.</li>
+        </ul>
+
+        <h2>What I took from it</h2>
+        <p>
+          The gap between &ldquo;the query returns rows&rdquo; and &ldquo;the query is a detection&rdquo; is mostly about
+          time windows, thresholds and what normal traffic looks like. The second thing is documentation: an alert nobody
+          can explain is worth very little at 3 a.m., which is why every rule here has its telemetry dependency written
+          next to it.
+        </p>
+        <p>
+          Next on this lab: forward the firewall and IDS logs to Splunk the same way as the auth logs, so the port-scan
+          detection runs on real network telemetry instead of a mix of sources, and build a small dashboard for the three
+          rules.
+        </p>
+
+        <figure class="figure">
+          <img src="assets/img/soc-evidence-splunk.jpg" alt="Real Splunk screenshots captured during the lab run, showing event analysis." width="1330" height="751" loading="lazy">
+          <figcaption>Real Splunk screenshots from the run, kept unaltered as the evidence for the project.</figcaption>
+        </figure>
+
+        <figure class="figure">
+          <img src="assets/img/soc-evidence-recon.jpg" alt="Real Kali Linux terminal screenshot captured during reconnaissance." width="1330" height="751" loading="lazy">
+          <figcaption>Reconnaissance evidence, captured during the lab run.</figcaption>
+        </figure>
+
+      </article>
+
+      <aside class="side-card">
+        <h3>Tools used</h3>
+        <ul>
+          <li>Splunk (SPL)</li>
+          <li>Sigma</li>
+          <li>Kali Linux</li>
+          <li>Nmap</li>
+          <li>Hydra</li>
+          <li>MITRE ATT&amp;CK</li>
+        </ul>
+        <hr>
+        <h3>Links</h3>
+        <p style="margin:0 0 12px"><a class="btn btn-primary btn-sm" href="https://github.com/momen1elsman/SOC-Detection-Lab-Splunk" target="_blank" rel="noopener noreferrer">Repository on GitHub</a></p>
+        <p style="margin:0 0 12px;font-size:13.4px"><a href="https://github.com/momen1elsman/SOC-Detection-Lab-Splunk/blob/main/SOC-Detection-Lab-Splunk-fixed-detections.md" target="_blank" rel="noopener noreferrer">Detection rules and fixes (Markdown)</a></p>
+        <p style="margin:0;font-size:13.4px"><a href="https://github.com/momen1elsman/SOC-Detection-Lab-Splunk/blob/main/SOC-Detection-Lab.pdf" target="_blank" rel="noopener noreferrer">Full lab report (PDF)</a></p>
+        <hr>
+        <div class="next-proj">
+          <span>Next project</span>
+          <a href="fortigate-firewall-lab.html">FortiGate Firewall Lab &rarr;</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>&copy; <span id="year">2026</span> Moamen Mohamed &middot; Cairo, Egypt</span>
+    <span class="footer-links">
+      <a href="assets/cv/Moamen_Mohamed_SOC_Analyst_CV.pdf" download>SOC CV</a>
+      <a href="assets/cv/Moamen_Mohamed_IT_Security_CV.pdf" download>IT security CV</a>
+      <a href="https://github.com/momen1elsman" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://linkedin.com/in/moamen-mohamed-sec" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moamen Mohamed | Aspiring SOC Analyst (Tier 1)</title>
+<meta name="description" content="Portfolio of Moamen Mohamed, a final-year Information Systems student in Cairo building detection content in Splunk and Sigma, with documented SOC, FortiGate and exploitation labs on GitHub.">
+<meta name="author" content="Moamen Mohamed">
+<meta name="theme-color" content="#070d18">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Moamen Mohamed | Aspiring SOC Analyst (Tier 1)">
+<meta property="og:description" content="Final-year Information Systems student building detection content in Splunk and Sigma. Documented SOC, FortiGate and exploitation labs with evidence on GitHub.">
+<meta property="og:image" content="assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Moamen Mohamed | Aspiring SOC Analyst (Tier 1)">
+<meta name="twitter:description" content="Detection content in Splunk and Sigma, mapped to MITRE ATT&amp;CK. Documented labs with evidence on GitHub.">
+<meta name="twitter:image" content="assets/img/og-image.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="Moamen Mohamed, home">
+      <span class="brand-mark" aria-hidden="true">MM</span>
+      <span class="brand-text">
+        <span class="brand-name">Moamen Mohamed</span>
+        <span class="brand-role">SOC Analyst (Tier 1)</span>
+      </span>
+    </a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+      <a class="btn btn-ghost btn-sm header-cta" href="assets/cv/Moamen_Mohamed_SOC_Analyst_CV.pdf" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+        Download CV
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- hero -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Cairo, Egypt &middot; open to 24/7 shifts</p>
+        <h1>Moamen Mohamed</h1>
+        <p class="hero-role">Aspiring SOC Analyst (Tier 1)</p>
+        <p class="hero-lead">
+          Final-year Information Systems student. I write Splunk SPL and Sigma detections, map them to
+          MITRE ATT&amp;CK, and document every lab with real screenshots and evidence on GitHub. Looking for a
+          Tier&nbsp;1 SOC role, or entry-level IT security, infrastructure and networking work.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#projects">
+            View projects
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="assets/cv/Moamen_Mohamed_SOC_Analyst_CV.pdf" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+            Download CV (PDF)
+          </a>
+        </div>
+        <div class="hero-meta">
+          <span><i class="dot"></i> Degree in progress until 2027</span>
+          <span><i class="dot"></i> Splunk &middot; QRadar &middot; Sigma</span>
+          <span><i class="dot"></i> FortiGate &middot; GNS3 &middot; Linux</span>
+        </div>
+      </div>
+
+      <aside class="detect-card" aria-label="Detection example from the SOC Detection Lab">
+        <div class="detect-top">
+          <span class="detect-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="detect-title">spl &middot; ssh_bruteforce.spl</span>
+          <span class="sev">high</span>
+        </div>
+        <div class="detect-body">
+<pre class="code"><span class="kw">sourcetype</span>=linux_secure <span class="kw">"Failed password"</span>
+    earliest=-10m
+<span class="pipe">|</span> stats count as failed_attempts by src_ip, user
+<span class="pipe">|</span> where failed_attempts <span class="num">&gt; 10</span>
+<span class="pipe">|</span> sort - failed_attempts</pre>
+        </div>
+        <p class="detect-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+          Detection written for the SOC Detection Lab, mapped to MITRE ATT&amp;CK T1110. Every query on this site comes from a lab I ran and documented.
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats reveal">
+      <div class="stat"><b>3</b><span>Documented labs, public on GitHub</span></div>
+      <div class="stat"><b>3</b><span>SPL detections with Sigma versions</span></div>
+      <div class="stat"><b>72 h</b><span>NTI SOC Analyst track (Cisco, Fortinet)</span></div>
+      <div class="stat"><b>80 h</b><span>Petrobel cyber security &amp; IT training</span></div>
+    </div>
+  </div>
+
+  <!-- about -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-eyebrow">01 &mdash; About</p>
+        <h2>What I actually do</h2>
+      </div>
+      <div class="about-grid">
+        <div class="reveal">
+          <p>
+            I am in my final year of a BSc in Information Systems at Thebes Higher Institute in Giza, graduating in 2027.
+            My direction is <strong>Tier 1 security operations</strong>: watching logs, triaging alerts, and knowing what to escalate and why.
+          </p>
+          <p>
+            Most of my practice happens in my own lab. I built a small SOC at home, ran a full attack chain against it
+            (reconnaissance, then an SSH brute force), and wrote the Splunk queries and Sigma rules that catch each stage.
+            I also configured a FortiGate firewall in GNS3 and VMware to see how policy, NAT and logs behave in a segmented
+            network, and I worked through the VSFTPD 2.3.4 backdoor from an attacker's side so I could describe what a defender
+            would see.
+          </p>
+          <p>
+            I document everything with real screenshots, the queries, and the telemetry each detection depends on, because
+            an alert nobody can explain is not worth much. I am not claiming production SOC experience: I have not worked in
+            one yet. What I have is lab work I can walk through line by line.
+          </p>
+        </div>
+        <aside class="facts reveal">
+          <h3>At a glance</h3>
+          <dl>
+            <dt>Focus</dt><dd>SOC Analyst Tier 1; IT security, infrastructure, NOC, IT support</dd>
+            <dt>Based in</dt><dd>Cairo, Egypt &middot; open to on-site, hybrid and 24/7 shift work</dd>
+            <dt>Studying</dt><dd>BSc Information Systems, 2023 &ndash; 2027 (expected)</dd>
+            <dt>Languages</dt><dd>Arabic (native) &middot; English (B1, intermediate)</dd>
+            <dt>Toolkit</dt><dd>Splunk, QRadar CE, Sigma, Wireshark, Nmap, FortiGate, GNS3, Linux</dd>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- skills -->
+  <section id="skills">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-eyebrow">02 &mdash; Skills</p>
+        <h2>Tools and areas I have used hands-on</h2>
+        <p>Grouped the way the work is done, not as a percentage bar. Everything here appears in a lab, a course or a documented project.</p>
+      </div>
+      <div class="skill-grid">
+        <article class="skill-card reveal">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg> SIEM &amp; detection</h3>
+          <p class="skill-note">Where most of my practice sits</p>
+          <ul class="skill-list">
+            <li>Splunk: SPL, detection rules, alert triage</li>
+            <li>IBM QRadar Community Edition: log source and Syslog configuration</li>
+            <li>Sigma rules</li>
+            <li>Log analysis and log review</li>
+            <li>Security monitoring</li>
+          </ul>
+        </article>
+        <article class="skill-card reveal">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z"/></svg> Security operations</h3>
+          <p class="skill-note">Triage thinking, mapped to frameworks</p>
+          <ul class="skill-list">
+            <li>MITRE ATT&amp;CK: T1110, T1046, T1078</li>
+            <li>Alert triage and escalation</li>
+            <li>Incident response fundamentals</li>
+            <li>Threat intelligence</li>
+            <li>Vulnerability assessment</li>
+            <li>Digital forensics fundamentals</li>
+          </ul>
+        </article>
+        <article class="skill-card reveal">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2"/></svg> Networking &amp; network security</h3>
+          <p class="skill-note">From CCNA coursework and firewall labs</p>
+          <ul class="skill-list">
+            <li>TCP/IP, DNS, DHCP, HTTP/HTTPS</li>
+            <li>FortiGate firewall policy and NAT</li>
+            <li>Access control and traffic monitoring</li>
+            <li>Wireshark packet capture and traffic analysis</li>
+            <li>GNS3 network emulation</li>
+            <li>Nmap</li>
+          </ul>
+        </article>
+        <article class="skill-card reveal">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg> Systems &amp; scripting</h3>
+          <p class="skill-note">Enough to build, break and rebuild the lab</p>
+          <ul class="skill-list">
+            <li>Linux: Ubuntu, Kali</li>
+            <li>Windows Server fundamentals</li>
+            <li>Active Directory fundamentals</li>
+            <li>Syslog and log forwarding</li>
+            <li>VMware virtualisation</li>
+            <li>Python and Bash</li>
+            <li>Git</li>
+            <li>Metasploit, Hydra, SearchSploit</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- projects -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-eyebrow">03 &mdash; Projects</p>
+        <h2>Three labs, documented end to end</h2>
+        <p>Each one has a repository with the configuration, the queries and the screenshots behind the result. The first is a team project; the other two are mine.</p>
+      </div>
+
+      <article class="feature reveal">
+        <div class="feature-media">
+          <img src="assets/img/soc-attack-chain.png" alt="Attack chain summary graphic from the SOC Detection Lab: reconnaissance, exploitation, compromise, detection." loading="lazy" width="1330" height="751">
+        </div>
+        <div class="feature-body">
+          <div class="feature-main">
+            <div class="tagline">
+              <span class="pill accent">Featured</span>
+              <span class="pill team">Team project</span>
+              <span class="pill">NTI graduation</span>
+            </div>
+            <h3>SOC Detection Lab: SSH Brute-Force Detection in Splunk</h3>
+            <p>
+              A small SOC built for the NTI graduation project: Kali Linux attacks a lab host, and Splunk has to notice.
+              I ran the attack chain, built the detections, and wrote the Sigma versions of each rule.
+            </p>
+            <div class="feature-actions">
+              <a class="btn btn-primary btn-sm" href="soc-detection-lab.html">Read the case study</a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/momen1elsman/SOC-Detection-Lab-Splunk" target="_blank" rel="noopener noreferrer">Repository</a>
+            </div>
+          </div>
+          <div class="feature-side">
+            <p class="feature-side-label">What I did</p>
+            <ul class="feature-list">
+              <li>Nmap reconnaissance, then a Hydra SSH brute force against the target</li>
+              <li>Three SPL detections: port scan, brute force, and success after repeated failures</li>
+              <li>Mapped to MITRE ATT&amp;CK T1046, T1110 and T1078, with Sigma rules for each</li>
+              <li>Fixed two inherited queries: a sourcetype precedence bug and missing time windows</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <div class="proj-grid">
+        <article class="proj reveal">
+          <div class="proj-media">
+            <img src="assets/img/fg-policy.jpg" alt="FortiGate firewall policy page in the lab, showing IPv4 policies with NAT enabled." loading="lazy" width="1400" height="788">
+          </div>
+          <div class="proj-body">
+            <div class="tagline">
+              <span class="pill accent">Individual</span>
+              <span class="pill">Network security</span>
+            </div>
+            <h3>FortiGate Firewall Lab</h3>
+            <p>
+              A FortiGate VM in GNS3 and VMware with Windows and Linux clients: LAN/WAN interfaces, firewall policies,
+              NAT, and log-based proof that the policy set does what it says.
+            </p>
+            <div class="feature-actions">
+              <a class="btn btn-ghost btn-sm" href="fortigate-firewall-lab.html">Case study</a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/momen1elsman/FortiGate-Firewall-Lab" target="_blank" rel="noopener noreferrer">Repository</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="proj reveal">
+          <div class="proj-media">
+            <img src="assets/img/ftp-success.jpg" alt="Metasploit console showing a Meterpreter session opened on the lab target after the VSFTPD 2.3.4 backdoor was triggered." loading="lazy" width="1400" height="792">
+          </div>
+          <div class="proj-body">
+            <div class="tagline">
+              <span class="pill accent">Individual</span>
+              <span class="pill">Educational lab</span>
+            </div>
+            <h3>VSFTPD 2.3.4 Exploitation Lab</h3>
+            <p>
+              Enumerating Metasploitable 2, researching the VSFTPD 2.3.4 backdoor, and exploiting it in a controlled lab,
+              then writing down what a defender would see while it happens.
+            </p>
+            <div class="feature-actions">
+              <a class="btn btn-ghost btn-sm" href="vsftpd-exploitation-lab.html">Case study</a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/momen1elsman/VSFTPD-2.3.4-Exploitation-Lab" target="_blank" rel="noopener noreferrer">Repository</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- experience -->
+  <section id="experience">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-eyebrow">04 &mdash; Training</p>
+        <h2>Training and internships</h2>
+        <p>Courses, tracks and on-site programmes, with the hours where the provider stated them.</p>
+      </div>
+      <ol class="timeline">
+        <li class="reveal">
+          <div class="tl-head">
+            <h3>Cybersecurity Operations Trainee, SOC Analyst track</h3>
+            <span class="tl-when">Sep 2026</span>
+          </div>
+          <p class="tl-org">NTI &middot; remote &middot; 72 hours with Cisco and Fortinet</p>
+          <p>SIEM and log analysis, Tier 1 alert triage and escalation, incident response steps, network defence and traffic analysis.</p>
+        </li>
+        <li class="reveal">
+          <div class="tl-head">
+            <h3>SOC Diploma Trainee</h3>
+            <span class="tl-when">Jul 2025 &ndash; present</span>
+          </div>
+          <p class="tl-org">IT Gate Academy &middot; remote</p>
+          <p>Working through the full diploma: network security, Windows and Active Directory, Linux and Bash, SOC operations, Splunk and QRadar, detection and log analysis, incident response, threat intelligence, forensics and vulnerability assessment.</p>
+        </li>
+        <li class="reveal">
+          <div class="tl-head">
+            <h3>Cyber Security and IT Trainee</h3>
+            <span class="tl-when">Sep 2025</span>
+          </div>
+          <p class="tl-org">Petrobel (Belayim Petroleum Company) &middot; Cairo, on-site &middot; 80 hours</p>
+          <p>Completed the 80-hour cyber security and IT training programme, including practical sessions inside the company's Data Center, with an &ldquo;Excellent&rdquo; performance evaluation.</p>
+          <p class="tl-note">The data centre sessions were supervised training. I did not administer production systems.</p>
+        </li>
+        <li class="reveal">
+          <div class="tl-head">
+            <h3>Cyber Security Summer Course Trainee</h3>
+            <span class="tl-when">Jul &ndash; Aug 2026</span>
+          </div>
+          <p class="tl-org">ITI &middot; Qina, on-site &middot; 120 hours</p>
+          <p>Network fundamentals, advanced networking, cyber security essentials, ethical hacking and Huawei HCCDA tech essentials.</p>
+        </li>
+        <li class="reveal">
+          <div class="tl-head">
+            <h3>Additional programmes</h3>
+            <span class="tl-when">2026</span>
+          </div>
+          <p class="tl-org">NTI Cybersecurity Academy &middot; ITI and CyberTalents Universities Bootcamp</p>
+          <p>NTI Cybersecurity Academy 2026, Cyber Operations track (Sep 2026). ITI and CyberTalents Universities Bootcamp, Group B (Oct &ndash; Nov 2026): reconnaissance and information-gathering modules, hands-on CTF challenges.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- certifications -->
+  <section id="certifications">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-eyebrow">05 &mdash; Credentials</p>
+        <h2>Certifications and course completions</h2>
+      </div>
+      <div class="cert-grid">
+        <article class="cert-card reveal">
+          <h3>Fortinet</h3>
+          <ul>
+            <li>Certified Fundamentals in Cybersecurity (FCF)</li>
+            <li>NSE 2 Introduction to Cybersecurity 3.0</li>
+            <li>Getting Started in Cybersecurity 3.0 <span>&middot; May 2026</span></li>
+            <li>Introduction to the Threat Landscape 3.0 <span>&middot; Jan 2026</span></li>
+          </ul>
+        </article>
+        <article class="cert-card reveal">
+          <h3>Cisco Networking Academy</h3>
+          <ul>
+            <li>CCNA: Introduction to Networks, SRWE, ENSA <span>&middot; course completions</span></li>
+            <li>CyberOps Associate <span>&middot; Sep 2026</span></li>
+            <li>Introduction to Cybersecurity <span>&middot; Feb 2026</span></li>
+            <li>Python Essentials 1 and 2 <span>&middot; May 2026</span></li>
+          </ul>
+        </article>
+        <article class="cert-card reveal">
+          <h3>Other training</h3>
+          <ul>
+            <li>NTI Cybersecurity Academy 2026, SOC Analyst track <span>&middot; Sep 2026</span></li>
+            <li>ITI Cybersecurity for Beginners, 35 hours with VMware <span>&middot; Sep 2026</span></li>
+          </ul>
+        </article>
+        <article class="cert-card reveal">
+          <h3>Education</h3>
+          <ul>
+            <li>BSc Information Systems <span>&middot; Jan 2023 &ndash; 2027 (expected)</span></li>
+            <li>Thebes Higher Institute of Management and Information Technology, Giza, Egypt</li>
+          </ul>
+        </article>
+      </div>
+      <p class="cert-note reveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+        <span>To be precise about what these are: the Cisco items are course completions from Cisco Networking Academy. The CCNA 200-301 certification exam has not been taken, and no vendor SOC certification is held yet.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- contact -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact reveal">
+        <div>
+          <h2>Open to a Tier 1 SOC seat</h2>
+          <p>
+            If you are hiring for a SOC, NOC, IT security or infrastructure role in Egypt, I would like to hear about it.
+            I can start on shift work, and I am happy to walk through any lab on this site in an interview.
+          </p>
+          <div class="contact-actions">
+            <a class="btn btn-primary" href="mailto:momen.mohamed.syb@gmail.com?subject=Portfolio%20-%20SOC%20Tier%201">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              Email me
+            </a>
+            <a class="btn btn-ghost" href="assets/cv/Moamen_Mohamed_SOC_Analyst_CV.pdf" download>Download CV (PDF)</a>
+          </div>
+        </div>
+        <ul class="contact-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            <a href="mailto:momen.mohamed.syb@gmail.com"><span><span class="lbl">Email</span>momen.mohamed.syb@gmail.com</span></a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7M7 7v.01M12 17v-4a2 2 0 014 0v4"/></svg>
+            <a href="https://linkedin.com/in/moamen-mohamed-sec" target="_blank" rel="noopener noreferrer"><span><span class="lbl">LinkedIn</span>linkedin.com/in/moamen-mohamed-sec</span></a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.2 4.2 0 00-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 00-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 00-.1 3.2A4.6 4.6 0 004 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            <a href="https://github.com/momen1elsman" target="_blank" rel="noopener noreferrer"><span><span class="lbl">GitHub</span>github.com/momen1elsman</span></a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span><span class="lbl">Location</span>Cairo, Egypt</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>&copy; <span id="year">2026</span> Moamen Mohamed &middot; Cairo, Egypt</span>
+    <span class="footer-links">
+      <a href="assets/cv/Moamen_Mohamed_SOC_Analyst_CV.pdf" download>SOC CV</a>
+      <a href="assets/cv/Moamen_Mohamed_IT_Security_CV.pdf" download>IT security CV</a>
+      <a href="https://github.com/momen1elsman" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://linkedin.com/in/moamen-mohamed-sec" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
